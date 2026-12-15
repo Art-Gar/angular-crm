@@ -2,7 +2,10 @@
   <div class="card-header">Redaguoti įmonę</div>
   <div class="card-body">
     @if (loading()) {
-      <div class="text-muted">Kraunami duomenys...</div>
+      <div class="d-flex align-items-center gap-2 py-4 justify-content-center text-muted">
+        <div class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></div>
+        <span>Kraunami duomenys iš duomenų bazės...</span>
+      </div>
     } @else if (notFound()) {
       <div class="alert alert-warning">Įmonė nerasta.</div>
       <a class="btn btn-secondary" routerLink="/companies">Grįžti į sąrašą</a>
@@ -171,7 +174,9 @@
         </button>
 
         <hr />
-        <button class="btn btn-success me-2" type="submit">Išsaugoti pakeitimus</button>
+        <button class="btn btn-success me-2" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Saugoma...' : 'Išsaugoti pakeitimus' }}
+        </button>
         <a class="btn btn-secondary" routerLink="/companies">Atšaukti</a>
       </form>
     }

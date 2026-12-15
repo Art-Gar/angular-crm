@@ -16,7 +16,9 @@
         />
       </div>
 
-      <button type="submit" class="btn btn-success">Ieškoti</button>
+      <button type="submit" class="btn btn-success" [disabled]="loading()">
+        {{ loading() ? 'Ieškoma...' : 'Ieškoti' }}
+      </button>
     </form>
   </div>
 </div>
@@ -24,52 +26,70 @@
 <hr />
 
 <div class="card mt-3">
-  <div class="card-header">Rastos įmonės</div>
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Rastos įmonės</span>
+    @if (loading()) {
+      <span class="badge text-bg-secondary">Kraunama...</span>
+    } @else if (searched()) {
+      <span class="badge text-bg-success">Užkrauta: {{ companies().length }}</span>
+    }
+  </div>
   <div class="card-body table-responsive">
-    <table class="table table-hover align-middle">
-      <thead>
-        <tr>
-          <th>Įmonės pavadinimas</th>
-          <th>Įmonės kodas</th>
-          <th>PVM kodas</th>
-          <th>Adresas</th>
-          <th>El. paštas</th>
-          <th>Telefonas</th>
-          <th>Kontaktai</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let company of companies()">
-          <td>{{ company.name }}</td>
-          <td>{{ company.company_code | emptyValue }}</td>
-          <td>{{ company.vat_code | emptyValue }}</td>
-          <td>{{ company.address | emptyValue }}</td>
-          <td>{{ company.email }}</td>
-          <td>{{ company.phone | emptyValue }}</td>
-          <td>
-            <div *ngIf="company.contacts && company.contacts.length > 0; else noContacts">
-              <div *ngFor="let contact of company.contacts" class="small mb-1">
-                <strong>{{ contact.first_name }} {{ contact.last_name }}</strong>
-                <span *ngIf="contact.position"> ({{ contact.position }})</span>
-                <span *ngIf="contact.phone"> — {{ contact.phone }}</span>
+    @if (errorMsg()) {
+      <div class="alert alert-danger">{{ errorMsg() }}</div>
+    }
+
+    @if (loading()) {
+      <div class="d-flex align-items-center gap-2 py-4 justify-content-center text-muted">
+        <div class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></div>
+        <span>Kraunami paieškos rezultatai...</span>
+      </div>
+    } @else {
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Įmonės pavadinimas</th>
+            <th>Įmonės kodas</th>
+            <th>PVM kodas</th>
+            <th>Adresas</th>
+            <th>El. paštas</th>
+            <th>Telefonas</th>
+            <th>Kontaktai</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let company of companies()">
+            <td>{{ company.name }}</td>
+            <td>{{ company.company_code | emptyValue }}</td>
+            <td>{{ company.vat_code | emptyValue }}</td>
+            <td>{{ company.address | emptyValue }}</td>
+            <td>{{ company.email }}</td>
+            <td>{{ company.phone | emptyValue }}</td>
+            <td>
+              <div *ngIf="company.contacts && company.contacts.length > 0; else noContacts">
+                <div *ngFor="let contact of company.contacts" class="small mb-1">
+                  <strong>{{ contact.first_name }} {{ contact.last_name }}</strong>
+                  <span *ngIf="contact.position"> ({{ contact.position }})</span>
+                  <span *ngIf="contact.phone"> — {{ contact.phone }}</span>
+                </div>
               </div>
-            </div>
-            <ng-template #noContacts>—</ng-template>
-          </td>
-          <td class="text-end text-nowrap">
-            <a
-              class="btn btn-sm btn-outline-primary"
-              [routerLink]="['/companies/edit', company.id]"
-            >
-              Redaguoti
-            </a>
-          </td>
-        </tr>
-        <tr *ngIf="searched() && companies().length === 0">
-          <td colspan="8" class="text-center text-muted py-3">Įmonių nerasta.</td>
-        </tr>
-      </tbody>
-    </table>
+              <ng-template #noContacts>—</ng-template>
+            </td>
+            <td class="text-end text-nowrap">
+              <a
+                class="btn btn-sm btn-outline-primary"
+                [routerLink]="['/companies/edit', company.id]"
+              >
+                Redaguoti
+              </a>
+            </td>
+          </tr>
+          <tr *ngIf="searched() && !errorMsg() && companies().length === 0">
+            <td colspan="8" class="text-center text-muted py-3">Įmonių nerasta.</td>
+          </tr>
+        </tbody>
+      </table>
+    }
   </div>
 </div>

@@ -2,7 +2,14 @@
   <div class="card-header">Naujos įmonės registracija</div>
   <div class="card-body">
     @if (submitSuccess()) {
-      <div class="alert alert-success">{{ submitSuccess() }}</div>
+      <div class="alert alert-success d-flex justify-content-between align-items-center">
+        <span>{{ submitSuccess() }}</span>
+        @if (!submitError()) {
+          <a class="btn btn-sm btn-outline-success" routerLink="/companies">
+            Peržiūrėti sąrašą
+          </a>
+        }
+      </div>
     }
     @if (submitError()) {
       <div class="alert alert-danger">{{ submitError() }}</div>
@@ -164,8 +171,8 @@
       </button>
 
       <hr />
-      <button class="btn btn-success" type="submit">
-        Registruotis
+      <button class="btn btn-success" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saugoma...' : 'Registruotis' }}
       </button>
     </form>
   </div>

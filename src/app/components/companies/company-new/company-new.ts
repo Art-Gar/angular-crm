@@ -9,21 +9,21 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { Company, Contact } from '../../../models/company';
 import { CompanyService } from '../../../services/company-service';
 
 @Component({
   selector: 'app-company-new',
-  imports: [ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule, RouterLink],
   templateUrl: './company-new.html',
   styleUrl: './company-new.css',
 })
 export class CompanyNew {
   private readonly companyService = inject(CompanyService);
-  private readonly router = inject(Router);
 
   public newCompanyForm: FormGroup;
+  public saving = signal(false);
   public submitError = signal<string | null>(null);
   public submitSuccess = signal<string | null>(null);
 
@@ -112,15 +112,27 @@ export class CompanyNew {
 
     console.log(company);
 
+    this.saving.set(true);
     this.companyService.addCompany(company).subscribe({
       next: () => {
-        this.router.navigate(['/companies']);
+        this.saving.set(false);
+        this.submitSuccess.set('Įmonės duomenys sėkmingai išsaugoti duomenų bazėje!');
+        this.newCompanyForm.reset();
+        this.contacts.clear();
+        this.contacts.push(this.createContactGroup());
       },
-      error: () => {
-        this.submitSuccess.set('Duomenys sėkmingai atvaizduoti konsolėje.');
-        this.submitError.set(
-          'Nepavyko išsaugoti duomenų serveryje (patikrinkite, ar esate prisijungę).'
-        );
+      error: (err) => {
+        this.saving.set(false);
+        this.submitSuccess.set('Duomenys atvaizduoti konsolėje.');
+        if (err?.status === 0) {
+          this.submitError.set(
+            'Nepavyko prisijungti prie duomenų bazės. Patikrinkite interneto ryšį.'
+          );
+        } else {
+          this.submitError.set(
+            'Nepavyko išsaugoti duomenų serveryje (patikrinkite, ar esate prisijungę).'
+          );
+        }
       },
     });
   }

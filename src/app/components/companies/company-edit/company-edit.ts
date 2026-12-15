@@ -28,6 +28,7 @@ export class CompanyEdit {
 
   public editCompanyForm: FormGroup;
   public loading = signal(true);
+  public saving = signal(false);
   public notFound = signal(false);
   public submitError = signal<string | null>(null);
   private companyId: string | null = null;
@@ -68,9 +69,13 @@ export class CompanyEdit {
         }
         this.populateForm(company);
       },
-      error: () => {
+      error: (err) => {
         this.loading.set(false);
-        this.submitError.set('Nepavyko užkrauti įmonės duomenų.');
+        if (err?.status === 0) {
+          this.submitError.set('Nepavyko prisijungti prie duomenų bazės. Patikrinkite interneto ryšį.');
+        } else {
+          this.submitError.set('Nepavyko užkrauti įmonės duomenų iš duomenų bazės.');
+        }
       },
     });
   }
@@ -165,12 +170,21 @@ export class CompanyEdit {
       contacts: filteredContacts,
     };
 
+    this.saving.set(true);
     this.companyService.updateCompany(this.companyId, company).subscribe({
       next: () => {
-        this.router.navigate(['/companies']);
+        this.saving.set(false);
+        this.router.navigate(['/companies'], {
+          state: { successMsg: 'Įmonės duomenys sėkmingai atnaujinti!' },
+        });
       },
-      error: () => {
-        this.submitError.set('Nepavyko išsaugoti pakeitimų. Bandykite dar kartą.');
+      error: (err) => {
+        this.saving.set(false);
+        if (err?.status === 0) {
+          this.submitError.set('Nepavyko prisijungti prie duomenų bazės. Pakeitimai neišsaugoti.');
+        } else {
+          this.submitError.set('Nepavyko išsaugoti pakeitimų duomenų bazėje.');
+        }
       },
     });
   }

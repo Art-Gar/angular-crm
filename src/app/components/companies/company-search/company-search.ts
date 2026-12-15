@@ -16,7 +16,9 @@ import { CompanyService } from '../../../services/company-service';
 export class CompanySearch {
   public companies = signal<Company[]>([]);
   public searchQuery = '';
+  public loading = signal(false);
   public searched = signal(false);
+  public errorMsg = signal<string | null>(null);
 
   constructor(
     private companyService: CompanyService,
@@ -39,9 +41,24 @@ export class CompanySearch {
   }
 
   public search(): void {
-    this.searched.set(true);
-    this.companyService.searchCompanies(this.searchQuery).subscribe((data) => {
-      this.companies.set(data);
+    this.loading.set(true);
+    this.errorMsg.set(null);
+
+    this.companyService.searchCompanies(this.searchQuery).subscribe({
+      next: (data) => {
+        this.companies.set(data);
+        this.loading.set(false);
+        this.searched.set(true);
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.searched.set(false);
+        if (err?.status === 0) {
+          this.errorMsg.set('Nepavyko prisijungti prie duomenų bazės. Patikrinkite interneto ryšį.');
+        } else {
+          this.errorMsg.set('Nepavyko atlikti paieškos duomenų bazėje.');
+        }
+      },
     });
   }
 }

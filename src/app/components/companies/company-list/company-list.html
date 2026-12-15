@@ -1,94 +1,129 @@
 <div class="card mt-3">
-  <div class="card-header">Įmonių sąrašas</div>
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Įmonių sąrašas</span>
+    @if (loading()) {
+      <span class="badge text-bg-secondary">Kraunama...</span>
+    } @else if (loaded()) {
+      <span class="badge text-bg-success">Užkrauta: {{ companies().length }}</span>
+    }
+  </div>
   <div class="card-body table-responsive">
-    <table class="table table-hover align-middle">
-      <thead>
-        <tr>
-          <th>Įmonės pavadinimas</th>
-          <th>Įmonės kodas</th>
-          <th>PVM kodas</th>
-          <th>Adresas</th>
-          <th>El. paštas</th>
-          <th>Telefonas</th>
-          <th>Kontaktai</th>
-          <th></th>
-        </tr>
-        <tr>
-          <th>
-            <input
-              type="text"
-              id="filterName"
-              class="form-control form-control-sm"
-              placeholder="Filtruoti pavadinimą"
-              [(ngModel)]="filterName"
-              (keyup)="filter()"
-            />
-          </th>
-          <th>
-            <input
-              type="text"
-              id="filterCode"
-              class="form-control form-control-sm"
-              placeholder="Filtruoti kodą"
-              [(ngModel)]="filterCode"
-              (keyup)="filter()"
-            />
-          </th>
-          <th></th>
-          <th></th>
-          <th>
-            <input
-              type="text"
-              id="filterEmail"
-              class="form-control form-control-sm"
-              placeholder="Filtruoti el. paštą"
-              [(ngModel)]="filterEmail"
-              (keyup)="filter()"
-            />
-          </th>
-          <th></th>
-          <th></th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let company of companies()">
-          <td>{{ company.name }}</td>
-          <td>{{ company.company_code | emptyValue }}</td>
-          <td>{{ company.vat_code | emptyValue }}</td>
-          <td>{{ company.address | emptyValue }}</td>
-          <td>{{ company.email }}</td>
-          <td>{{ company.phone | emptyValue }}</td>
-          <td>
-            <div *ngIf="company.contacts && company.contacts.length > 0; else noContacts">
-              <div *ngFor="let contact of company.contacts" class="small mb-1">
-                <strong>{{ contact.first_name }} {{ contact.last_name }}</strong>
-                <span *ngIf="contact.position"> ({{ contact.position }})</span>
-                <span *ngIf="contact.phone"> — {{ contact.phone }}</span>
+    @if (successMsg()) {
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ successMsg() }}
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Uždaryti"
+          (click)="successMsg.set(null)"
+        ></button>
+      </div>
+    }
+
+    @if (errorMsg()) {
+      <div class="alert alert-danger d-flex justify-content-between align-items-center">
+        <span>{{ errorMsg() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadData()">
+          Bandyti dar kartą
+        </button>
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="d-flex align-items-center gap-2 py-4 justify-content-center text-muted">
+        <div class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></div>
+        <span>Kraunami duomenys iš duomenų bazės...</span>
+      </div>
+    } @else {
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Įmonės pavadinimas</th>
+            <th>Įmonės kodas</th>
+            <th>PVM kodas</th>
+            <th>Adresas</th>
+            <th>El. paštas</th>
+            <th>Telefonas</th>
+            <th>Kontaktai</th>
+            <th></th>
+          </tr>
+          <tr>
+            <th>
+              <input
+                type="text"
+                id="filterName"
+                class="form-control form-control-sm"
+                placeholder="Filtruoti pavadinimą"
+                [(ngModel)]="filterName"
+                (keyup)="filter()"
+              />
+            </th>
+            <th>
+              <input
+                type="text"
+                id="filterCode"
+                class="form-control form-control-sm"
+                placeholder="Filtruoti kodą"
+                [(ngModel)]="filterCode"
+                (keyup)="filter()"
+              />
+            </th>
+            <th></th>
+            <th></th>
+            <th>
+              <input
+                type="text"
+                id="filterEmail"
+                class="form-control form-control-sm"
+                placeholder="Filtruoti el. paštą"
+                [(ngModel)]="filterEmail"
+                (keyup)="filter()"
+              />
+            </th>
+            <th></th>
+            <th></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let company of companies()">
+            <td>{{ company.name }}</td>
+            <td>{{ company.company_code | emptyValue }}</td>
+            <td>{{ company.vat_code | emptyValue }}</td>
+            <td>{{ company.address | emptyValue }}</td>
+            <td>{{ company.email }}</td>
+            <td>{{ company.phone | emptyValue }}</td>
+            <td>
+              <div *ngIf="company.contacts && company.contacts.length > 0; else noContacts">
+                <div *ngFor="let contact of company.contacts" class="small mb-1">
+                  <strong>{{ contact.first_name }} {{ contact.last_name }}</strong>
+                  <span *ngIf="contact.position"> ({{ contact.position }})</span>
+                  <span *ngIf="contact.phone"> — {{ contact.phone }}</span>
+                </div>
               </div>
-            </div>
-            <ng-template #noContacts>—</ng-template>
-          </td>
-          <td class="text-end text-nowrap">
-            <a
-              class="btn btn-sm btn-outline-primary me-2"
-              [routerLink]="['/companies/edit', company.id]"
-            >
-              Redaguoti
-            </a>
-            <button
-              type="button"
-              class="btn btn-sm btn-outline-danger"
-              (click)="deleteCompany(company.id)"
-            >
-              Ištrinti
-            </button>
-          </td>
-        </tr>
-        <tr *ngIf="companies().length === 0">
-          <td colspan="8" class="text-center text-muted py-3">Įrašų nerasta.</td>
-        </tr>
-      </tbody>
-    </table>
+              <ng-template #noContacts>—</ng-template>
+            </td>
+            <td class="text-end text-nowrap">
+              <a
+                class="btn btn-sm btn-outline-primary me-2"
+                [routerLink]="['/companies/edit', company.id]"
+              >
+                Redaguoti
+              </a>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                (click)="deleteCompany(company.id)"
+              >
+                Ištrinti
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!errorMsg() && companies().length === 0">
+            <td colspan="8" class="text-center text-muted py-3">Įrašų nerasta.</td>
+          </tr>
+        </tbody>
+      </table>
+    }
   </div>
 </div>

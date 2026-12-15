@@ -15,6 +15,11 @@ import { CompanyService } from '../../../services/company-service';
 })
 export class CompanyList {
   public companies = signal<Company[]>([]);
+  public loading = signal(false);
+  public loaded = signal(false);
+  public errorMsg = signal<string | null>(null);
+  public successMsg = signal<string | null>(null);
+
   private companiesList: Company[] = [];
   public filterName = '';
   public filterCode = '';
@@ -25,6 +30,11 @@ export class CompanyList {
     private authService: AuthService,
     private router: Router
   ) {
+    const navState = history.state as { successMsg?: string } | null;
+    if (navState?.successMsg) {
+      this.successMsg.set(navState.successMsg);
+    }
+
     if (!authService.isLoggedIn()) {
       router.navigate(['/login']);
       return;
@@ -32,10 +42,26 @@ export class CompanyList {
     this.loadData();
   }
 
-  private loadData(): void {
-    this.companyService.loadCompanies().subscribe((data) => {
-      this.companiesList = data;
-      this.filter();
+  public loadData(): void {
+    this.loading.set(true);
+    this.errorMsg.set(null);
+
+    this.companyService.loadCompanies().subscribe({
+      next: (data) => {
+        this.companiesList = data;
+        this.filter();
+        this.loading.set(false);
+        this.loaded.set(true);
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.loaded.set(false);
+        if (err?.status === 0) {
+          this.errorMsg.set('Nepavyko prisijungti prie duomenų bazės. Patikrinkite interneto ryšį.');
+        } else {
+          this.errorMsg.set('Nepavyko užkrauti įmonių duomenų iš duomenų bazės.');
+        }
+      },
     });
   }
 
@@ -67,8 +93,21 @@ export class CompanyList {
     if (!id) {
       return;
     }
-    this.companyService.deleteCompany(id).subscribe(() => {
-      this.loadData();
+    this.errorMsg.set(null);
+    this.successMsg.set(null);
+
+    this.companyService.deleteCompany(id).subscribe({
+      next: () => {
+        this.successMsg.set('Įmonė sėkmingai ištrinta iš duomenų bazės.');
+        this.loadData();
+      },
+      error: (err) => {
+        if (err?.status === 0) {
+          this.errorMsg.set('Nepavyko prisijungti prie duomenų bazės. Įrašas nebuvo ištrintas.');
+        } else {
+          this.errorMsg.set('Nepavyko ištrinti įmonės iš duomenų bazės.');
+        }
+      },
     });
   }
 }
