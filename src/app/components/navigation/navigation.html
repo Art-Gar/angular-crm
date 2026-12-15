@@ -51,18 +51,21 @@
           </ul>
         </li>
       </ul>
-      <form class="d-flex me-2" role="search" (ngSubmit)="onSearch()">
-        <input
-          class="form-control me-2"
-          type="search"
-          name="quickSearch"
-          placeholder="Ieškoti įmonės..."
-          aria-label="Paieška"
-          [(ngModel)]="quickSearch"
-        />
-        <button class="btn btn-outline-success" type="submit">Ieškoti</button>
-      </form>
       @if (isLoggedIn()) {
+        <form class="d-flex me-3" role="search" (ngSubmit)="onSearch()">
+          <input
+            class="form-control me-2"
+            type="search"
+            name="quickSearch"
+            placeholder="Ieškoti įmonės..."
+            aria-label="Paieška"
+            [(ngModel)]="quickSearch"
+          />
+          <button class="btn btn-outline-success" type="submit">Ieškoti</button>
+        </form>
+        @if (userEmail()) {
+          <span class="navbar-text me-3 small text-muted">{{ userEmail() }}</span>
+        }
         <button class="btn btn-outline-danger" type="button" (click)="onLogout()">
           Atsijungti
         </button>

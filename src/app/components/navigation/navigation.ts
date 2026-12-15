@@ -12,6 +12,7 @@ import { AuthService } from '../../services/auth-service';
 })
 export class Navigation implements OnDestroy {
   public isLoggedIn = signal(false);
+  public userEmail = signal('');
   public quickSearch = '';
   private loginSub: Subscription;
 
@@ -19,10 +20,15 @@ export class Navigation implements OnDestroy {
     private auth: AuthService,
     private router: Router
   ) {
-    this.isLoggedIn.set(auth.isLoggedIn());
+    this.syncAuthState();
     this.loginSub = auth.onLoginEvent.subscribe(() => {
-      this.isLoggedIn.set(this.auth.isLoggedIn());
+      this.syncAuthState();
     });
+  }
+
+  private syncAuthState(): void {
+    this.isLoggedIn.set(this.auth.isLoggedIn());
+    this.userEmail.set(this.auth.userEmail);
   }
 
   public onSearch(): void {

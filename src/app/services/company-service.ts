@@ -67,6 +67,19 @@ export class CompanyService {
     return this.http.delete(`${this.apiURL}/${id}.json`);
   }
 
+  public getErrorMessage(err: any, fallback: string): string {
+    if (err?.status === 0) {
+      return 'Nepavyko prisijungti prie duomenų bazės. Patikrinkite interneto ryšį.';
+    }
+    if (err?.status === 401) {
+      return 'Trūksta teisių arba baigėsi prisijungimo sesija. Prisijunkite iš naujo.';
+    }
+    if (err?.status === 403) {
+      return 'Trūksta teisių atlikti šį veiksmą duomenų bazėje.';
+    }
+    return fallback;
+  }
+
   public searchCompanies(query: string): Observable<Company[]> {
     const normalized = query.trim().toLowerCase();
     return this.loadCompanies().pipe(

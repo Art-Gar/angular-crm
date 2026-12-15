@@ -56,11 +56,12 @@ export class CompanyList {
       error: (err) => {
         this.loading.set(false);
         this.loaded.set(false);
-        if (err?.status === 0) {
-          this.errorMsg.set('Nepavyko prisijungti prie duomenų bazės. Patikrinkite interneto ryšį.');
-        } else {
-          this.errorMsg.set('Nepavyko užkrauti įmonių duomenų iš duomenų bazės.');
-        }
+        this.errorMsg.set(
+          this.companyService.getErrorMessage(
+            err,
+            'Nepavyko užkrauti įmonių duomenų iš duomenų bazės.'
+          )
+        );
       },
     });
   }
@@ -102,11 +103,9 @@ export class CompanyList {
         this.loadData();
       },
       error: (err) => {
-        if (err?.status === 0) {
-          this.errorMsg.set('Nepavyko prisijungti prie duomenų bazės. Įrašas nebuvo ištrintas.');
-        } else {
-          this.errorMsg.set('Nepavyko ištrinti įmonės iš duomenų bazės.');
-        }
+        this.errorMsg.set(
+          this.companyService.getErrorMessage(err, 'Nepavyko ištrinti įmonės iš duomenų bazės.')
+        );
       },
     });
   }

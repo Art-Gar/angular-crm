@@ -124,15 +124,12 @@ export class CompanyNew {
       error: (err) => {
         this.saving.set(false);
         this.submitSuccess.set('Duomenys atvaizduoti konsolėje.');
-        if (err?.status === 0) {
-          this.submitError.set(
-            'Nepavyko prisijungti prie duomenų bazės. Patikrinkite interneto ryšį.'
-          );
-        } else {
-          this.submitError.set(
-            'Nepavyko išsaugoti duomenų serveryje (patikrinkite, ar esate prisijungę).'
-          );
-        }
+        this.submitError.set(
+          this.companyService.getErrorMessage(
+            err,
+            'Nepavyko įrašyti įmonės duomenų į duomenų bazę.'
+          )
+        );
       },
     });
   }

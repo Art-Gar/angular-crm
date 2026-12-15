@@ -29,8 +29,12 @@
               [(ngModel)]="password"
             />
           </div>
-          <button type="submit" class="btn btn-success">
-            {{ isLogin ? 'Prisijungti' : 'Registruotis' }}
+          <button type="submit" class="btn btn-success" [disabled]="loading()">
+            @if (loading()) {
+              {{ isLogin ? 'Jungiamasi...' : 'Registruojamasi...' }}
+            } @else {
+              {{ isLogin ? 'Prisijungti' : 'Registruotis' }}
+            }
           </button>
           <button type="button" class="btn btn-info float-end" (click)="toggleMode()">
             {{ isLogin ? 'Neturite paskyros? Registruokitės' : 'Turite paskyrą? Prisijunkite' }}

@@ -71,11 +71,12 @@ export class CompanyEdit {
       },
       error: (err) => {
         this.loading.set(false);
-        if (err?.status === 0) {
-          this.submitError.set('Nepavyko prisijungti prie duomenų bazės. Patikrinkite interneto ryšį.');
-        } else {
-          this.submitError.set('Nepavyko užkrauti įmonės duomenų iš duomenų bazės.');
-        }
+        this.submitError.set(
+          this.companyService.getErrorMessage(
+            err,
+            'Nepavyko užkrauti įmonės duomenų iš duomenų bazės.'
+          )
+        );
       },
     });
   }
@@ -180,11 +181,12 @@ export class CompanyEdit {
       },
       error: (err) => {
         this.saving.set(false);
-        if (err?.status === 0) {
-          this.submitError.set('Nepavyko prisijungti prie duomenų bazės. Pakeitimai neišsaugoti.');
-        } else {
-          this.submitError.set('Nepavyko išsaugoti pakeitimų duomenų bazėje.');
-        }
+        this.submitError.set(
+          this.companyService.getErrorMessage(
+            err,
+            'Nepavyko atnaujinti įmonės duomenų duomenų bazėje.'
+          )
+        );
       },
     });
   }

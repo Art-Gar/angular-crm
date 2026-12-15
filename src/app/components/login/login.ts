@@ -13,6 +13,7 @@ export class Login {
   public isLogin = true;
   public email = '';
   public password = '';
+  public loading = signal(false);
   public errorMsg = signal<string | null>(null);
 
   constructor(
@@ -47,12 +48,25 @@ export class Login {
     }
 
     const resp = () => {
-      this.router.navigate(['/']);
+      this.loading.set(false);
+      this.router.navigate(['/companies']);
     };
 
     const error = (err: any) => {
+      this.loading.set(false);
+      if (err?.status === 0) {
+        this.errorMsg.set(
+          'Nepavyko prisijungti prie serverio. Patikrinkite interneto ryšį.'
+        );
+        return;
+      }
+
       const msgId: string = err?.error?.error?.message ?? '';
-      if (msgId === 'INVALID_LOGIN_CREDENTIALS') {
+      if (
+        msgId === 'INVALID_LOGIN_CREDENTIALS' ||
+        msgId === 'EMAIL_NOT_FOUND' ||
+        msgId === 'INVALID_PASSWORD'
+      ) {
         this.errorMsg.set('Neteisingas el. pašto adresas arba slaptažodis');
       } else if (msgId === 'INVALID_EMAIL' || msgId === 'MISSING_EMAIL') {
         this.errorMsg.set('Įvestas neteisingas el. pašto adresas');
@@ -62,11 +76,16 @@ export class Login {
         this.errorMsg.set('Paskyra su šiuo el. pašto adresu jau egzistuoja');
       } else if (msgId.startsWith('WEAK_PASSWORD')) {
         this.errorMsg.set('Slaptažodis turi būti bent 6 simbolių ilgio');
+      } else if (msgId === 'USER_DISABLED') {
+        this.errorMsg.set('Ši vartotojo paskyra yra užblokuota');
+      } else if (msgId.startsWith('TOO_MANY_ATTEMPTS_TRY_LATER')) {
+        this.errorMsg.set('Per daug nesėkmingų bandymų. Pabandykite vėliau.');
       } else {
-        this.errorMsg.set('Įvyko klaida. Bandykite dar kartą.');
+        this.errorMsg.set('Įvyko prisijungimo klaida. Bandykite dar kartą.');
       }
     };
 
+    this.loading.set(true);
     if (this.isLogin) {
       this.authService.login(trimmedEmail, trimmedPassword).subscribe({
         next: resp,

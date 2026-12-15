@@ -53,11 +53,9 @@ export class CompanySearch {
       error: (err) => {
         this.loading.set(false);
         this.searched.set(false);
-        if (err?.status === 0) {
-          this.errorMsg.set('Nepavyko prisijungti prie duomenų bazės. Patikrinkite interneto ryšį.');
-        } else {
-          this.errorMsg.set('Nepavyko atlikti paieškos duomenų bazėje.');
-        }
+        this.errorMsg.set(
+          this.companyService.getErrorMessage(err, 'Nepavyko atlikti paieškos duomenų bazėje.')
+        );
       },
     });
   }
