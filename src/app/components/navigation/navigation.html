@@ -1,0 +1,74 @@
+<nav class="navbar navbar-expand-lg bg-body-tertiary">
+  <div class="container-fluid">
+    <a class="navbar-brand" routerLink="/companies">Mini CRM</a>
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/companies"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: true }"
+            >Sąrašas</a
+          >
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/companies/new"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            >Nauja įmonė</a
+          >
+        </li>
+        <li class="nav-item dropdown">
+          <a
+            class="nav-link dropdown-toggle"
+            href="#"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            Įmonės
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" routerLink="/companies">Sąrašas</a></li>
+            <li><a class="dropdown-item" routerLink="/companies/new">Nauja įmonė</a></li>
+            <li><a class="dropdown-item" routerLink="/companies/search">Paieška</a></li>
+          </ul>
+        </li>
+      </ul>
+      <form class="d-flex me-2" role="search" (ngSubmit)="onSearch()">
+        <input
+          class="form-control me-2"
+          type="search"
+          name="quickSearch"
+          placeholder="Ieškoti įmonės..."
+          aria-label="Paieška"
+          [(ngModel)]="quickSearch"
+        />
+        <button class="btn btn-outline-success" type="submit">Ieškoti</button>
+      </form>
+      @if (isLoggedIn()) {
+        <button class="btn btn-outline-danger" type="button" (click)="onLogout()">
+          Atsijungti
+        </button>
+      } @else {
+        <a class="btn btn-outline-primary" routerLink="/login">Prisijungti</a>
+      }
+    </div>
+  </div>
+</nav>

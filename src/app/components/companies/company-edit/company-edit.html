@@ -1,0 +1,179 @@
+<div class="card mt-3 mb-4">
+  <div class="card-header">Redaguoti įmonę</div>
+  <div class="card-body">
+    @if (loading()) {
+      <div class="text-muted">Kraunami duomenys...</div>
+    } @else if (notFound()) {
+      <div class="alert alert-warning">Įmonė nerasta.</div>
+      <a class="btn btn-secondary" routerLink="/companies">Grįžti į sąrašą</a>
+    } @else {
+      @if (submitError()) {
+        <div class="alert alert-danger">{{ submitError() }}</div>
+      }
+
+      <form [formGroup]="editCompanyForm" (ngSubmit)="submitForm()" novalidate>
+        <div class="mb-3">
+          <label for="editCompanyName" class="form-label">Įmonės pavadinimas *</label>
+          <input
+            type="text"
+            id="editCompanyName"
+            class="form-control"
+            formControlName="name"
+            [class.is-invalid]="isInvalid('name')"
+          />
+          <div class="invalid-feedback" *ngIf="isInvalid('name')">
+            <span *ngIf="editCompanyForm.get('name')?.errors?.['required']">
+              Įmonės pavadinimas yra privalomas.
+            </span>
+            <span *ngIf="editCompanyForm.get('name')?.errors?.['minlength']">
+              Įmonės pavadinimas turi būti ne trumpesnis nei 2 simboliai.
+            </span>
+            <span *ngIf="editCompanyForm.get('name')?.errors?.['maxlength']">
+              Įmonės pavadinimas turi būti ne ilgesnis nei 30 simbolių.
+            </span>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="editCompanyCode" class="form-label">Įmonės kodas</label>
+          <input
+            type="text"
+            id="editCompanyCode"
+            class="form-control"
+            formControlName="company_code"
+            [class.is-invalid]="isInvalid('company_code')"
+          />
+          <div class="invalid-feedback" *ngIf="isInvalid('company_code')">
+            Įmonės kodas turi būti sudarytas tik iš skaičių.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="editVatCode" class="form-label">PVM registracijos kodas</label>
+          <input
+            type="text"
+            id="editVatCode"
+            class="form-control"
+            formControlName="vat_code"
+            placeholder="LT100001234512"
+            [class.is-invalid]="isInvalid('vat_code')"
+          />
+          <div class="invalid-feedback" *ngIf="isInvalid('vat_code')">
+            PVM registracijos kodas turi būti sudarytas tik iš skaičių arba LT[skaičiai].
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="editAddress" class="form-label">Adresas</label>
+          <input type="text" id="editAddress" class="form-control" formControlName="address" />
+        </div>
+
+        <div class="mb-3">
+          <label for="editEmail" class="form-label">El. pašto adresas *</label>
+          <input
+            type="email"
+            id="editEmail"
+            class="form-control"
+            formControlName="email"
+            [class.is-invalid]="isInvalid('email')"
+          />
+          <div class="invalid-feedback" *ngIf="isInvalid('email')">
+            <span *ngIf="editCompanyForm.get('email')?.errors?.['required']">
+              El. pašto adresas yra privalomas.
+            </span>
+            <span
+              *ngIf="
+                !editCompanyForm.get('email')?.errors?.['required'] &&
+                (editCompanyForm.get('email')?.errors?.['email'] ||
+                  editCompanyForm.get('email')?.errors?.['invalidEmail'])
+              "
+            >
+              Įveskite validų el. pašto adresą.
+            </span>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="editPhone" class="form-label">Telefonas</label>
+          <input
+            type="text"
+            id="editPhone"
+            class="form-control"
+            formControlName="phone"
+            placeholder="+37065312345"
+            [class.is-invalid]="isInvalid('phone')"
+          />
+          <div class="invalid-feedback" *ngIf="isInvalid('phone')">
+            Telefono numeris turi būti formato +37065312345 (ilgis 10–12 simbolių).
+          </div>
+        </div>
+
+        <hr />
+        <div class="mb-3 fw-semibold">Kontaktai</div>
+
+        <div formArrayName="contacts">
+          <div
+            class="card mb-3"
+            *ngFor="let contact of contacts.controls; let i = index"
+            [formGroupName]="i"
+          >
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-3">
+                  <label class="form-label">Vardas</label>
+                  <input type="text" class="form-control" formControlName="first_name" />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Pavardė</label>
+                  <input type="text" class="form-control" formControlName="last_name" />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Pareigos</label>
+                  <input type="text" class="form-control" formControlName="position" />
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Telefono numeris</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    formControlName="phone"
+                    placeholder="+37065312345"
+                    [class.is-invalid]="isContactFieldInvalid(i, 'phone')"
+                  />
+                  <div class="invalid-feedback" *ngIf="isContactFieldInvalid(i, 'phone')">
+                    Formatas: +37065312345 (10–12 simbolių).
+                  </div>
+                </div>
+              </div>
+              <div class="mt-2 text-end">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  (click)="removeContact(i)"
+                >
+                  Ištrinti kontaktą
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-info me-3" (click)="addContact()">
+          Pridėti naują kontaktą
+        </button>
+        <button
+          type="button"
+          class="btn btn-info"
+          (click)="removeContact()"
+          [disabled]="contacts.length === 0"
+        >
+          Ištrinti paskutinį kontaktą
+        </button>
+
+        <hr />
+        <button class="btn btn-success me-2" type="submit">Išsaugoti pakeitimus</button>
+        <a class="btn btn-secondary" routerLink="/companies">Atšaukti</a>
+      </form>
+    }
+  </div>
+</div>

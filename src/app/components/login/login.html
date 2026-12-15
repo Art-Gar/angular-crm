@@ -1,0 +1,42 @@
+<div class="row mt-3">
+  <div class="col-md-6 offset-md-3 col-xs-12">
+    <div class="card">
+      <div class="card-header">
+        {{ isLogin ? 'Prisijungimas' : 'Registracija' }}
+      </div>
+      <div class="card-body">
+        @if (errorMsg()) {
+          <div class="alert alert-danger">{{ errorMsg() }}</div>
+        }
+        <form (ngSubmit)="onLogin()" novalidate>
+          <div class="mb-3">
+            <label for="loginEmail" class="form-label">El. pašto adresas</label>
+            <input
+              type="email"
+              class="form-control"
+              name="email"
+              id="loginEmail"
+              [(ngModel)]="email"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="loginPassword" class="form-label">Slaptažodis</label>
+            <input
+              type="password"
+              class="form-control"
+              name="password"
+              id="loginPassword"
+              [(ngModel)]="password"
+            />
+          </div>
+          <button type="submit" class="btn btn-success">
+            {{ isLogin ? 'Prisijungti' : 'Registruotis' }}
+          </button>
+          <button type="button" class="btn btn-info float-end" (click)="toggleMode()">
+            {{ isLogin ? 'Neturite paskyros? Registruokitės' : 'Turite paskyrą? Prisijunkite' }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
